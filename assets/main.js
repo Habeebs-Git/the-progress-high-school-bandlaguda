@@ -32,18 +32,19 @@ if(hdr){
  var A=S.announcement,links=NAV.map(function(n){return '<a class="nav-link" href="'+n[1]+'"'+(path===n[1]?' aria-current="page"':'')+'>'+n[0]+'</a>'}).join('');
  hdr.outerHTML='<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[90] bg-white px-4 py-2 rounded">Skip to content</a>'+
  '<div class="announce"><div class="wrap flex items-center justify-center gap-3 py-2.5 text-center flex-wrap"><span>'+esc(A.text)+'</span><span class="opacity-40 hidden sm:inline">|</span><a href="/admissions#enquire">'+esc(A.linkText)+' →</a></div></div>'+
- '<header class="nav" id="nav"><div class="wrap flex items-center justify-between h-[76px] gap-6">'+
- '<a href="/" class="flex items-center gap-3 no-underline shrink-0" aria-label="The Progress High School, Bandlaguda: home"><span class="logo-mark">P</span><span class="leading-tight"><span class="block font-head font-extrabold text-[15px] text-[#102A43]">The Progress High School</span><span class="block text-[11px] tracking-[.16em] uppercase text-[#159A9C] font-semibold">Bandlaguda Campus</span></span></a>'+
+ '<header class="nav" id="nav"><div class="wrap flex items-center justify-between h-[76px] gap-3 sm:gap-6">'+
+ '<a href="/" class="flex items-center gap-3 no-underline min-w-0" aria-label="The Progress High School, Bandlaguda: home"><span class="logo-mark shrink-0">P</span><span class="leading-tight min-w-0"><span class="block font-head font-extrabold text-[15px] text-[#102A43]">The Progress High School</span><span class="block text-[11px] tracking-[.16em] uppercase text-[#159A9C] font-semibold">Bandlaguda Campus</span></span></a>'+
  '<nav class="hidden xl:flex items-center gap-6" aria-label="Main">'+links+'</nav>'+
- '<div class="flex items-center gap-3"><span class="hidden md:block"><a href="/admissions#enquire" class="btn btn-navy btn-sm">Enquire for Admission</a></span>'+
- '<button id="menu-btn" class="xl:hidden w-11 h-11 rounded-full border border-[#E3E8EF] grid place-items-center text-[#102A43]" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">'+ic('menu')+'</button></div></div></header>'+
- '<div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu"><div class="wrap flex items-center justify-between h-[76px]"><span class="font-head font-bold text-white">The Progress High School</span><button id="menu-close" class="w-11 h-11 rounded-full bg-white/10 grid place-items-center" aria-label="Close menu">'+ic('x')+'</button></div>'+
+ '<div class="flex items-center gap-3 shrink-0"><span class="hidden md:block"><a href="/admissions#enquire" class="btn btn-navy btn-sm">Enquire for Admission</a></span>'+
+ '<button id="menu-btn" type="button" class="xl:hidden w-11 h-11 rounded-full border border-[#E3E8EF] grid place-items-center text-[#102A43]" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">'+ic('menu')+'</button></div></div></header>'+
+ '<div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Menu"><div class="wrap flex items-center justify-between h-[76px]"><span class="font-head font-bold text-white">The Progress High School</span><button id="menu-close" type="button" class="w-11 h-11 rounded-full bg-white/10 grid place-items-center" aria-label="Close menu">'+ic('x')+'</button></div>'+
  '<nav class="wrap flex-1 overflow-y-auto pt-4" aria-label="Mobile">'+NAV.map(function(n){return '<a class="m-link" href="'+n[1]+'"'+(path===n[1]?' aria-current="page"':'')+'>'+n[0]+'</a>'}).join('')+'</nav>'+
  '<div class="wrap py-6 grid gap-3"><a href="/admissions#enquire" class="btn btn-gold w-full">Enquire for Admission</a><div class="grid grid-cols-2 gap-3"><a href="'+tel(C.phones[0])+'" class="btn btn-line btn-sm">'+ic('phone','w-4 h-4')+'Call</a><a href="'+waUrl+'" target="_blank" rel="noopener" class="btn btn-line btn-sm">'+ic('wa','w-4 h-4')+'WhatsApp</a></div></div></div>';
  var mm=$('#mobile-menu'),mb=$('#menu-btn');
- function setMenu(o){mm.classList.toggle('open',o);mb.setAttribute('aria-expanded',o);document.body.style.overflow=o?'hidden':'';if(window.lenis)o?lenis.stop():lenis.start();if(o)$('#menu-close').focus();else mb.focus();}
- mb.onclick=function(){setMenu(true)};$('#menu-close').onclick=function(){setMenu(false)};
- document.addEventListener('keydown',function(e){if(e.key==='Escape'&&mm.classList.contains('open'))setMenu(false)});
+ function setMenu(o,restoreFocus){mm.classList.toggle('open',o);mm.setAttribute('aria-hidden',String(!o));mb.setAttribute('aria-expanded',String(o));document.body.style.overflow=o?'hidden':'';if(window.lenis)o?lenis.stop():lenis.start();if(o)$('#menu-close').focus();else if(restoreFocus)mb.focus();}
+ mb.addEventListener('click',function(){setMenu(true)});$('#menu-close').addEventListener('click',function(){setMenu(false,true)});
+ $$('a',mm).forEach(function(a){a.addEventListener('click',function(){setMenu(false,false)})});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&mm.classList.contains('open'))setMenu(false,true)});
 }
 /* ---------- footer ---------- */
 var ftr=$('#site-footer');
@@ -136,16 +137,16 @@ $$('[data-parallax]').forEach(function(el){var s=+el.dataset.parallax||12;gsap.f
 /* image clip/scale reveal (scrub) */
 $$('[data-clip]').forEach(function(el){var img=$('img',el);gsap.fromTo(el,{clipPath:'inset(12% 8% 12% 8% round 18px)'},{clipPath:'inset(0% 0% 0% 0% round 18px)',ease:'none',scrollTrigger:{trigger:el,start:'top 90%',end:'top 35%',scrub:true}});
  img&&gsap.fromTo(img,{scale:1.25},{scale:1,ease:'none',scrollTrigger:{trigger:el,start:'top bottom',end:'bottom top',scrub:true}})});
-var mm=gsap.matchMedia();
+var gm=gsap.matchMedia();
 /* horizontal scroll showcase (pinned on desktop/tablet, native swipe on phones) */
-mm.add('(min-width: 768px)',function(){$$('[data-hscroll]').forEach(function(sec){var tr=$('.htrack',sec);var dist=function(){return Math.max(0,tr.scrollWidth-window.innerWidth)};
+gm.add('(min-width: 768px)',function(){$$('[data-hscroll]').forEach(function(sec){var tr=$('.htrack',sec);var dist=function(){return Math.max(0,tr.scrollWidth-window.innerWidth)};
  gsap.to(tr,{x:function(){return -dist()},ease:'none',scrollTrigger:{trigger:sec,start:'top top',end:function(){return '+='+dist()},pin:true,scrub:1,invalidateOnRefresh:true,anticipatePin:1}})})});
-mm.add('(max-width: 767px)',function(){$$('[data-hscroll]').forEach(function(s){s.classList.add('no-pin')});return function(){$$('[data-hscroll]').forEach(function(s){s.classList.remove('no-pin')})}});
+gm.add('(max-width: 767px)',function(){$$('[data-hscroll]').forEach(function(s){s.classList.add('no-pin')});return function(){$$('[data-hscroll]').forEach(function(s){s.classList.remove('no-pin')})}});
 /* pinned story */
-mm.add('(min-width: 1024px)',function(){$$('[data-story]').forEach(function(sec){var steps=$$('[data-story-step]',sec),imgs=$$('.story-img',sec),bar=$('[data-story-bar]',sec);
+gm.add('(min-width: 1024px)',function(){$$('[data-story]').forEach(function(sec){var steps=$$('[data-story-step]',sec),imgs=$$('.story-img',sec),bar=$('[data-story-bar]',sec);
  function set(i){steps.forEach(function(s,j){s.classList.toggle('active',i===j)});imgs.forEach(function(s,j){s.classList.toggle('active',i===j)})}set(0);
  ScrollTrigger.create({trigger:sec,start:'top top',end:'+='+(steps.length*70)+'%',pin:true,scrub:true,onUpdate:function(st){set(Math.min(steps.length-1,Math.floor(st.progress*steps.length)));bar&&(bar.style.transform='scaleY('+st.progress+')')}})})});
-mm.add('(max-width: 1023px)',function(){$$('[data-story-step]').forEach(function(s){s.classList.add('active')})});
+gm.add('(max-width: 1023px)',function(){$$('[data-story-step]').forEach(function(s){s.classList.add('active')})});
 /* section continuity: scale-in rounded panel */
 $$('[data-expand]').forEach(function(el){gsap.fromTo(el,{scale:.92,borderRadius:'32px'},{scale:1,borderRadius:'0px',ease:'none',scrollTrigger:{trigger:el,start:'top bottom',end:'top 30%',scrub:true}})});
 window.addEventListener('load',function(){ScrollTrigger.refresh()});

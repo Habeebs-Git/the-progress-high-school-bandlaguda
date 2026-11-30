@@ -1,0 +1,15 @@
+{
+  "cleanUrls": false,
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/", "destination": "/pages/index.html" },
+    { "source": "/about", "destination": "/pages/about/index.html" },
+    { "source": "/academics", "destination": "/pages/academics/index.html" },
+    { "source": "/facilities", "destination": "/pages/facilities/index.html" },
+    { "source": "/activities", "destination": "/pages/activities/index.html" },
+    { "source": "/gallery", "destination": "/pages/gallery/index.html" },
+    { "source": "/admissions", "destination": "/pages/admissions/index.html" },
+    { "source": "/contact", "destination": "/pages/contact/index.html" },
+    { "source": "/demo-admin", "destination": "/pages/demo-admin/index.html" }
+  ]
+}
